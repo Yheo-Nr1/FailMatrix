@@ -329,6 +329,13 @@ def test_api_errors_are_actionable_and_do_not_echo_response(status, headers, mes
     assert "private" not in str(error.value)
 
 
+def test_anonymous_401_suggests_credentials():
+    with pytest.raises(GitHubError, match="Provide GH_TOKEN") as error:
+        collect(lambda _: httpx.Response(401, text="private"))
+    assert error.value.status == 401
+    assert "private" not in str(error.value)
+
+
 def test_rejects_foreign_pagination_url():
     def handler(request):
         assert request.url.host == "api.github.com"
